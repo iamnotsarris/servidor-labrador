@@ -2,6 +2,8 @@
 
 Este documento detalha o processo de conversão de uma placa **Caninos Loucos Labrador (32-bits, ARM Cortex-A9)** rodando Debian 12 (Bookworm) em um servidor doméstico completo. O objetivo foi instalar o **CasaOS** para gerenciamento visual de contêineres Docker e o **Tailscale** para acesso remoto global, preparando o ambiente para hospedar projetos como o ResourceFlow (Node.js/React).
 
+<img src="imgs/Captura de tela 2026-08-30 235725.png">
+
 ---
 
 ## 🧹 1. Preparando o Terreno: Erro de Chave GPG (Brave Browser)
@@ -16,7 +18,7 @@ sudo grep -rl brave /etc/apt/sources.list.d/ | sudo xargs rm -f
 sudo apt update
 ```
 
----
+## <img src="imgs/Captura de tela 2026-08-30 235142.png">
 
 ## 🐳 2. O Desafio do Docker (iptables vs nf_tables)
 
@@ -54,6 +56,8 @@ curl -fsSL https://get.casaos.io | sudo bash
 
 **Acesso Local:** O painel de controle do CasaOS fica imediatamente acessível digitando o IP local da placa no navegador (ex: `http://192.168.137.131`).
 
+<img src="imgs/Captura de tela 2026-08-31 000712.png">
+
 ---
 
 ## 🌍 4. Acesso Remoto Global via VPN (Tailscale)
@@ -70,6 +74,8 @@ sudo tailscale up
 ```
 
 Após autenticar o nó através do link gerado no terminal, a placa recebe um endereço IP fixo e criptografado da VPN (ex: `100.x.x.x`). A partir desse momento, basta acessar esse IP pelo navegador do celular ou notebook, via 4G/5G ou qualquer outra rede, para gerenciar o servidor remotamente como se estivesse conectado ao Wi-Fi local.
+
+<img src="imgs/Screenshot_20260831_003107_Chrome.jpg">
 
 ---
 
