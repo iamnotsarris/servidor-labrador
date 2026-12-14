@@ -99,4 +99,90 @@ Vale lembrar que o Tailscale pode ser instalado no seu pc também, podendendo of
 
 ---
 
+## ⚙️ 5. Modo Headless (Servidor Sem Interface Gráfica)
+
+Para economizar memória RAM e recursos de processamento, a interface gráfica (LightDM/LXDE) foi desativada no boot, mantendo a placa operando exclusivamente em modo texto (`CLI`) como um servidor dedicado.
+
+### Desativando o Desktop no Boot
+
+Altere o alvo padrão do `systemd` para o modo multiusuário sem ambiente gráfico e reinicie a placa:
+
+```bash
+sudo systemctl set-default multi-user.target
+sudo reboot
+```
+
+*(Nota: Caso precise iniciar a interface gráfica pontualmente via SSH, basta rodar `sudo systemctl start lightdm`. Para reverter definitivamente, use `sudo systemctl set-default graphical.target`.)*
+
+### Autologin no Terminal Local (`tty1`) — Opcional
+
+Como o `multi-user.target` não carrega o `/etc/lightdm/lightdm.conf`, o sistema passa a exibir o prompt de login nativo (`tty1`) no monitor. Os serviços do servidor (SSH, CasaOS, Docker e Tailscale) sobem automaticamente em segundo plano sem necessidade de login, mas caso queira habilitar o autologin no console local:
+
+```bash
+sudo mkdir -p /etc/systemd/system/getty@tty1.service.d
+sudo nano /etc/systemd/system/getty@tty1.service.d/autologin.conf
+```
+
+Adicione o conteúdo abaixo (substituindo `caninos` pelo seu usuário, se necessário):
+
+```ini
+[Service]
+ExecStart=
+ExecStart=-/sbin/agetty --autologin caninos --noclear %I $TERM
+```
+
+Recarregue o `systemd` para aplicar:
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl restart getty@tty1.service
+```
+
+---
+
+## 📶 6. Conexão Wi-Fi Automática no Boot (Sem Sessão Gráfica)
+
+### 🪲 Diagnóstico
+
+Quando o Wi-Fi é configurado pela interface gráfica, o NetworkManager vincula o perfil ao usuário e salva a senha no chaveiro da sessão desktop. Sem o ambiente gráfico ativo, a placa não consegue autenticar no Wi-Fi sozinha ao ligar, ficando offline na rede.
+
+### 💡 A Solução
+
+Recriar o perfil de conexão via terminal com privilégios de administrador (`sudo`), armazenando as credenciais de forma global em `/etc/NetworkManager/system-connections/`:
+
+```bash
+sudo systemctl enable --now NetworkManager
+nmcli radio wifi on
+
+# Remova o perfil antigo da sessão gráfica e conecte novamente como sistema
+sudo nmcli connection delete "NOME_DA_REDE"
+sudo nmcli device wifi connect "NOME_DA_REDE" password "SENHA_DO_WIFI"
+```
+
+---
+
+## 📌 7. Configuração de IP Local Fixo
+
+Para evitar que o endereço IPv4 da Labrador mude a cada reinicialização via DHCP e quebre acessos locais ao CasaOS e SSH, o perfil Wi-Fi foi configurado com IP estático (`192.168.18.149`):
+
+```bash
+# Verifique o nome exato da conexão e o gateway da rede
+nmcli connection show
+ip route | grep default
+
+# Defina o IP fixo, gateway e servidores DNS
+sudo nmcli connection modify "NOME_DA_CONEXAO" \
+  ipv4.addresses 192.168.18.149/24 \
+  ipv4.gateway 192.168.18.1 \
+  ipv4.dns "1.1.1.1 8.8.8.8" \
+  ipv4.method manual
+
+# Reaplique a conexão para ativar o novo endereço
+sudo nmcli connection up "NOME_DA_CONEXAO"
+```
+
+*(Recomendação adicional: Também foi realizada a reserva de DHCP no roteador vinculando o MAC Address da placa ao IP `192.168.18.149` para evitar conflitos de IP na rede local.)*
+
+---
+
 **Autor:** VS 🔱🪽 | 2005
