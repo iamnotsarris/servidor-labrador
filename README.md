@@ -112,7 +112,11 @@ sudo systemctl set-default multi-user.target
 sudo reboot
 ```
 
-*(Nota: Caso precise iniciar a interface gráfica pontualmente via SSH, basta rodar `sudo systemctl start lightdm`. Para reverter definitivamente, use `sudo systemctl set-default graphical.target`.)*
+<div align="center">
+<img src="imgs/Captura de tela 2026-12-14 145628.png">
+</div>
+
+_(Nota: Caso precise iniciar a interface gráfica pontualmente via SSH, basta rodar `sudo systemctl start lightdm`. Para reverter definitivamente, use `sudo systemctl set-default graphical.target`.)_
 
 ### Autologin no Terminal Local (`tty1`) — Opcional
 
@@ -181,7 +185,11 @@ sudo nmcli connection modify "NOME_DA_CONEXAO" \
 sudo nmcli connection up "NOME_DA_CONEXAO"
 ```
 
-*(Recomendação adicional: Também foi realizada a reserva de DHCP no roteador vinculando o MAC Address da placa ao IP `192.168.18.149` para evitar conflitos de IP na rede local.)*
+<div align="center">
+<img src="imgs/Captura de tela 2026-12-14 162608.png">
+</div>
+
+_(Recomendação adicional: Também foi realizada a reserva de DHCP no roteador vinculando o MAC Address da placa ao IP `192.168.18.149` para evitar conflitos de IP na rede local.)_
 
 ---
 
